@@ -1,35 +1,33 @@
 function btnGetCalendar_click() {
+    // TODO fix me
     var selectedYear = parseInt($('#txt-input-year').val());
-    getCalendar(selectedYear);
+    var date = new Date(selectedYear, 6, 15, 0, 0, 0);
+    getCalendar(date);
+    builder = new ASCalBuilder(calendar);
     $('#converted-date').html('');
     $('#txt-date-to-convert[type=date]').val('');
+    
 }
 
-function getCalendar(year) {
-    calendar.Load(year);
+function getCalendar(date, forceReload = false) {
+    if (forceReload || date.getFullYear() !== calendar.Year) calendar.Load(date);
     buildTables();
-    $('#lbl-intercalary-year').html(calendar.IsLeapYear ? "Intercalary Year" : "Regular Year");
-    $('#lbl-metonic-year').html(` ${calendar.MetonicYear}`);
+    //$('#lbl-intercalary-year').html(calendar.IsLeapYear ? "Intercalary Year" : "Regular Year");
+    //$('#lbl-metonic-year').html(` ${calendar.MetonicYear}`);
  
 }
 
 function btnConvertDate_click() {
-/*    var date = new Date(document.getElementById('txt-date-to-convert').value);
+    var date = new Date(document.getElementById('txt-date-to-convert').value);
 
-    date = new Date(
+ var selectedDate = new Date(Date.UTC(
         date.getUTCFullYear(),
         date.getUTCMonth(),
-        date.getUTCDate(),
-        date.getUTCHours(),
-        date.getUTCMinutes(),
-        date.getUTCSeconds(),
-        date.getUTCMilliseconds());
-    selectedDate = new Date(date.toString());*/
-    var dateStr = $('#txt-date-to-convert').val();
-    var selectedDate = new Date(dateStr.substring(0,4), parseInt(dateStr.substring(5,7)) -1, dateStr.substring(8,10));
-    var dateYear = selectedDate.getFullYear();
+        date.getUTCDate()));
+    
+    var dateYear = selectedDate.getUTCFullYear();
     if(dateYear != calendar.Year) {
-        getCalendar(dateYear);
+        getCalendar(selectedDate);
     }
     var asDate = calendar.ConvertDate(selectedDate);      
     $('#converted-date').html(asDate);
@@ -40,6 +38,8 @@ function buildTables() {
     if (calendar.Year <= 0) $('#lbl-selected-year').html(`${Math.abs(calendar.Year - 1)} BCE`);
     else $('#lbl-selected-year').html(`${calendar.Year} CE`);
     $('#lbl-selected-year-he').html(calendar.YearHE);
+    
+    //$('#lbl-today').text(calendar.ConvertDate(new Date()));
     buildMonthTable("months", calendar.Months);
     buildHolidayTable("holiday-high", calendar.Holidays, "high");     
     buildHolidayTable("holiday-minor", calendar.Holidays, "minor");       
@@ -100,10 +100,14 @@ function buildMonthTable(id, months) {
 
 // Just for my sanity. 
 function prettyDate(date) {
-		date = new Date(date);
+	date = new Date(Date.UTC(
+        date.getUTCFullYear(),
+        date.getUTCMonth(),
+        date.getUTCDate()
+    ));
     if (date === null || date === "")
         return "";
     var weekdays = ['Sun','Mon','Tues','Wed','Thurs','Fri','Sat'];
     var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return weekdays[date.getUTCDay()] + " " + months[date.getUTCMonth()] + " " + date.getUTCDate() + `, ${date.getUTCFullYear() > 0 ? date.getFullYear() : Math.abs(date.getFullYear() - 1)} ${date.getFullYear() > 0 ? "CE" : "BCE"}`;
+    return weekdays[date.getUTCDay()] + " " + months[date.getUTCMonth()] + " " + date.getUTCDate() + `, ${date.getUTCFullYear() > 0 ? date.getUTCFullYear() : Math.abs(date.getUTCFullYear() - 1)} ${date.getUTCFullYear() > 0 ? "CE" : "BCE"}`;
 }
