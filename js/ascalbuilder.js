@@ -74,7 +74,7 @@ class ASCalBuilder {
 			}
 		}
 
-		for (let i = 0; i < day.getDay(); i++) {
+		for (let i = 0; i < day.getUTCDay(); i++) {
 			monthTable.innerHTML += "<span></span>"
 		}
 		
